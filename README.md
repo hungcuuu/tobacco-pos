@@ -1,2 +1,243 @@
-# tobacco-pos
-tobacco-pos
+# Tobacco POS
+
+A modern retail **Point of Sale (POS)** system designed for tobacco retail stores in Vietnam.
+
+The system is built with **ASP.NET Core** and **React + TypeScript**, with a focus on sales, inventory, purchasing, reporting, and day-to-day store operations.
+
+## Tech Stack
+
+### Backend
+
+* .NET / ASP.NET Core Web API
+* Entity Framework Core
+* PostgreSQL
+* FluentValidation
+* Serilog
+
+### Frontend
+
+* React
+* TypeScript
+* Vite
+* React Router
+* TanStack Query
+* React Hook Form
+* Zod
+
+### Infrastructure
+
+* PostgreSQL
+* Docker / Docker Compose
+* Redis *(planned)*
+
+## Project Structure
+
+```text
+tobacco-pos/
+│
+├── src/
+│   ├── api/
+│   │   ├── TobaccoPos.Api/
+│   │   ├── TobaccoPos.Application/
+│   │   ├── TobaccoPos.Domain/
+│   │   └── TobaccoPos.Infrastructure/
+│   │
+│   └── web/
+│       ├── src/
+│       ├── package.json
+│       └── vite.config.ts
+│
+├── tests/
+│   ├── TobaccoPos.UnitTests/
+│   └── TobaccoPos.IntegrationTests/
+│
+├── docker-compose.yml
+├── .gitignore
+└── README.md
+```
+
+## Core Features
+
+### Point of Sale
+
+* Barcode scanning
+* Product search
+* Shopping cart
+* Multiple payment methods
+* Discounts
+* Receipt printing
+* Sale cancellation and returns
+
+### Product Management
+
+* Product categories
+* Brands
+* Multiple barcodes
+* Cost and selling prices
+* Product status
+* Unit conversion
+
+Example:
+
+```text
+1 Carton = 10 Packs
+1 Pack   = 20 Cigarettes
+```
+
+### Inventory
+
+* Current stock
+* Stock receiving
+* Stock adjustments
+* Stocktake
+* Inventory transaction history
+* Low-stock alerts
+
+### Purchasing
+
+* Supplier management
+* Purchase orders
+* Goods receiving
+* Purchase history
+
+### Reporting
+
+* Daily sales
+* Revenue
+* Gross profit
+* Best-selling products
+* Inventory value
+* Cashier reports
+
+### User Management
+
+Initial roles:
+
+* Owner
+* Manager
+* Cashier
+
+## Localization
+
+The application is designed to support multiple languages.
+
+Initial languages:
+
+* English
+* Vietnamese (`vi-VN`)
+
+## Architecture
+
+The application initially follows a **modular monolith** architecture.
+
+```text
+React + TypeScript
+        │
+        │ HTTPS / REST
+        ▼
+ASP.NET Core API
+        │
+        ├── Application
+        ├── Domain
+        └── Infrastructure
+                │
+                ▼
+           PostgreSQL
+```
+
+This keeps the application simple while allowing individual business modules to be separated later if necessary.
+
+## Planned Modules
+
+```text
+Catalog
+├── Products
+├── Categories
+├── Brands
+└── Units
+
+Sales
+├── Sales
+├── Sale Items
+├── Payments
+└── Returns
+
+Inventory
+├── Stock
+├── Stock Transactions
+└── Stocktake
+
+Purchasing
+├── Suppliers
+├── Purchases
+└── Goods Receiving
+
+Store
+├── Stores
+├── Registers
+└── Cashier Shifts
+
+Identity
+├── Users
+└── Roles
+
+Reporting
+└── Reports
+```
+
+## Development Roadmap
+
+### Phase 1 — MVP
+
+* Product management
+* POS screen
+* Barcode scanning
+* Sales
+* Payments
+* Inventory
+* Basic receipt printing
+
+### Phase 2
+
+* Purchasing
+* Suppliers
+* Stocktake
+* Sales and inventory reports
+
+### Phase 3
+
+* Customers
+* Promotions
+* Returns
+* Cashier shifts
+* Advanced reporting
+
+### Phase 4
+
+* Multi-store support
+* Advanced permissions
+* Offline capabilities
+* Accounting integration
+* Electronic invoice integration
+
+## Vietnam Compliance
+
+The system is intended for retail operation in Vietnam.
+
+Features involving tobacco retail regulations, taxation, invoices, accounting, and electronic invoices must be implemented according to applicable Vietnamese regulations.
+
+Compliance requirements will be reviewed before implementing production tax and invoicing functionality.
+
+## Getting Started
+
+Development setup instructions will be added as the backend, frontend, database, and Docker environments are initialized.
+
+## Status
+
+🚧 **Under active development**
+
+The initial focus is building the core domain model and POS workflow.
+
+## License
+
+Private project. All rights reserved.
