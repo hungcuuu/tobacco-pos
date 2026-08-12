@@ -230,7 +230,25 @@ Compliance requirements will be reviewed before implementing production tax and 
 
 ## Getting Started
 
-Development setup instructions will be added as the backend, frontend, database, and Docker environments are initialized.
+Prerequisites: .NET 10 SDK, Node.js 20.19+ or 22.12+, npm, and Docker.
+
+```powershell
+dotnet restore TobaccoPos.sln
+dotnet build TobaccoPos.sln
+dotnet test TobaccoPos.sln
+
+cd src/web
+npm install
+npm run build
+```
+
+Set PostgreSQL credentials in your shell or an ignored root `.env` file before starting the database:
+
+```dotenv
+POSTGRES_PASSWORD=<your-local-password>
+```
+
+Then run `docker compose up -d postgres` from the repository root.
 
 ## Status
 
