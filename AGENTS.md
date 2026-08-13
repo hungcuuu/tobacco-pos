@@ -180,6 +180,10 @@ Use a base inventory unit with explicit conversion rules where appropriate.
 
 Every inventory quantity change should be traceable.
 
+Posted stock receipts and stock movements are append-only. Do not update or physically delete them; use a separate corrective inventory operation when one is introduced.
+
+`ProductStock` is the optimized current-balance projection, while stock movements are the historical source of truth. Update `ProductStock` atomically in the same database transaction that creates the corresponding stock movement so the balance and ledger cannot diverge.
+
 Prefer an inventory transaction model such as:
 
 ```text
