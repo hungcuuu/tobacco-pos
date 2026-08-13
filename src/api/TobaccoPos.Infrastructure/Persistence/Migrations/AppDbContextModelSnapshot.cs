@@ -81,6 +81,159 @@ namespace TobaccoPos.Infrastructure.Persistence.Migrations
 
                     b.ToTable("products", (string)null);
                 });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.ProductStock", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("QuantityOnHand")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ProductId");
+
+                    b.ToTable("product_stock", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_product_stock_QuantityOnHand", "\"QuantityOnHand\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.StockMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MovementType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("QuantityChange")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("stock_movements", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_stock_movements_StockReceiptQuantity", "\"MovementType\" <> 'StockReceipt' OR \"QuantityChange\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.StockReceipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExternalReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("ReceivedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceivedAtUtc");
+
+                    b.ToTable("stock_receipts", (string)null);
+                });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.StockReceiptLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StockReceiptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StockReceiptId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("stock_receipt_lines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_stock_receipt_lines_Quantity", "\"Quantity\" > 0");
+
+                            t.HasCheckConstraint("CK_stock_receipt_lines_UnitCost", "\"UnitCost\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.ProductStock", b =>
+                {
+                    b.HasOne("TobaccoPos.Domain.Catalog.Product", null)
+                        .WithOne()
+                        .HasForeignKey("TobaccoPos.Domain.Inventory.ProductStock", "ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.StockMovement", b =>
+                {
+                    b.HasOne("TobaccoPos.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.StockReceiptLine", b =>
+                {
+                    b.HasOne("TobaccoPos.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TobaccoPos.Domain.Inventory.StockReceipt", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("StockReceiptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TobaccoPos.Domain.Inventory.StockReceipt", b =>
+                {
+                    b.Navigation("Lines");
+                });
 #pragma warning restore 612, 618
         }
     }
