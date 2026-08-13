@@ -242,13 +242,53 @@ npm install
 npm run build
 ```
 
-Set PostgreSQL credentials in your shell or an ignored root `.env` file before starting the database:
+Copy the example environment file and replace its local-only password:
 
-```dotenv
-POSTGRES_PASSWORD=<your-local-password>
+```powershell
+Copy-Item .env.example .env
 ```
 
-Then run `docker compose up -d postgres` from the repository root.
+Start PostgreSQL from the repository root. Its named Docker volume keeps data when the container restarts or is removed.
+
+```powershell
+docker compose up -d
+docker compose logs -f postgres
+docker compose down
+```
+
+Set the API connection string for the current PowerShell session. Use the same values as `.env`; the double underscore maps to `ConnectionStrings:DefaultConnection` without committing a password.
+
+```powershell
+$env:ConnectionStrings__DefaultConnection='Host=localhost;Port=5432;Database=tobacco_pos;Username=tobacco_pos;Password=<your-local-password>'
+```
+
+Apply migrations, then start the API locally:
+
+```powershell
+dotnet ef database update --project src/api/TobaccoPos.Infrastructure --startup-project src/api/TobaccoPos.Api
+dotnet run --project src/api/TobaccoPos.Api
+```
+
+Development startup seeds a few clearly marked sample products when the catalog is empty. Seeding only runs when `ASPNETCORE_ENVIRONMENT` is `Development`; migrations are never applied automatically.
+
+In a second terminal, start the React application:
+
+```powershell
+cd src/web
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173/products`. The frontend defaults to the API's HTTP launch profile at `http://localhost:5147`. To use another API address, set `VITE_API_URL` in an ignored `src/web/.env.local` file.
+
+To verify the repository:
+
+```powershell
+dotnet build TobaccoPos.sln
+dotnet test TobaccoPos.sln
+cd src/web
+npm run build
+```
 
 ## Status
 
